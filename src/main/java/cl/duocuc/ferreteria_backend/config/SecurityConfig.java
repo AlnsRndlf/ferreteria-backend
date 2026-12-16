@@ -30,19 +30,21 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
 
-            // Productos y categorías: ver = cualquier usuario con sesión; modificar = ADMIN
+            // Productos y categorías: ver = cualquier usuario con sesión;
+            // actualizar producto/stock = ADMIN o VENDEDOR; crear/eliminar = solo ADMIN
             .requestMatchers(HttpMethod.GET, "/api/v1/productos/stock-critico").hasRole("ADMIN")
             .requestMatchers(HttpMethod.GET, "/api/v1/productos/**", "/api/v1/categorias/**").authenticated()
+            .requestMatchers(HttpMethod.PUT, "/api/v1/productos/*").hasAnyRole("ADMIN", "VENDEDOR")
             .requestMatchers("/api/v1/productos/**", "/api/v1/categorias/**").hasRole("ADMIN")
 
-            // Boletas
+            // Boletas: ver todas y cambiar estado = ADMIN o VENDEDOR
             .requestMatchers(HttpMethod.POST, "/api/v1/boletas").hasAnyRole("ADMIN", "CLIENTE")
             .requestMatchers(HttpMethod.GET, "/api/v1/boletas").hasAnyRole("ADMIN", "VENDEDOR")
             .requestMatchers(HttpMethod.GET, "/api/v1/boletas/por-cliente").hasRole("ADMIN")
             .requestMatchers(HttpMethod.GET, "/api/v1/boletas/mias").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/v1/boletas/numero/*").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/v1/boletas/*").authenticated()
-            .requestMatchers(HttpMethod.PUT, "/api/v1/boletas/*/estado").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.PUT, "/api/v1/boletas/*/estado").hasAnyRole("ADMIN", "VENDEDOR")
 
             // Todo lo demás está prohibido
             .anyRequest().denyAll())
